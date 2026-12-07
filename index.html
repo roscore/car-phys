@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="드리프트 샌드박스: 브라우저에서 차를 몰고 셋업을 바꿔 보는 단순화된 차량 역학 장난감 / Drift Sandbox: a simplified vehicle-dynamics toy">
+<title>드리프트 샌드박스 · car-phys</title>
+<link data-trunk rel="css" href="style.css">
+<link data-trunk rel="rust" href="crates/cp_web/Cargo.toml" data-wasm-opt="s">
+</head>
+<body>
+<canvas id="gl" aria-label="3D view"></canvas>
+<canvas id="c2d" class="hidden" aria-label="2D view"></canvas>
+
+<aside id="panel">
+  <div id="sheet-handle" aria-hidden="true"><i></i></div>
+  <header>
+    <h1 data-i18n="title"></h1>
+    <div class="tabs" role="tablist">
+      <button id="tb-setup" class="active" data-i18n="tab_setup"></button>
+      <button id="tb-compare" data-i18n="tab_compare"></button>
+      <button id="tb-graph" data-i18n="tab_graph"></button>
+    </div>
+  </header>
+  <div class="scroll">
+    <section id="tab-setup">
+      <div class="row"><label for="preset" data-i18n="preset"></label><select id="preset"></select></div>
+      <button id="b-pin" class="primary" data-i18n="pin"></button>
+      <div id="setup-body"></div>
+      <p class="note" data-i18n="model"></p>
+    </section>
+    <section id="tab-compare" class="hidden">
+      <div class="btns"><button id="b-pin2" class="primary" data-i18n="pin"></button><button id="b-unpin" data-i18n="unpin"></button></div>
+      <div id="cmp-body"></div>
+      <p id="ghost-note" class="note"></p>
+    </section>
+    <section id="tab-graph" class="hidden">
+      <canvas id="graph"></canvas>
+      <button id="b-csv" data-i18n="csv"></button>
+    </section>
+    <p class="note honest" data-i18n="honest"></p>
+  </div>
+</aside>
+
+<div id="verdict" class="v-grip" role="status" aria-live="polite">
+  <b id="v-title"></b>
+  <span id="v-reason"></span>
+  <span id="v-fix"></span>
+</div>
+
+<div id="hud">
+  <div class="spd"><b id="spd">0</b><small data-i18n="speed">km/h</small><span class="gear"><small data-i18n="gear"></small><b id="gear">1</b></span></div>
+  <div class="bar rpm" id="rpm-box"><i id="rpm-bar"></i><span id="rpm-txt">0 rpm</span></div>
+  <div class="bars">
+    <div class="bar"><i id="thr-bar"></i><span data-i18n="thr"></span></div>
+    <div class="bar brk"><i id="brk-bar"></i><span data-i18n="brk"></span></div>
+  </div>
+  <div class="row2">
+    <div><small data-i18n="drift_angle"></small><b id="beta">0°</b></div>
+    <div id="score-box"><small data-i18n="score"></small><b id="score">0</b></div>
+  </div>
+  <div class="laps">
+    <div><small data-i18n="lap"></small> <b id="lap-cur">-:--.-</b></div>
+    <div><small data-i18n="last"></small> <span id="lap-last">-:--.-</span> · <small data-i18n="best"></small> <span id="lap-best">-:--.-</span></div>
+    <div id="sectors" class="sectors"></div>
+  </div>
+</div>
+
+<nav id="toolbar">
+  <button id="b-cam" data-i18n-tip="tip_cam">◉ <span id="cam-name"></span></button>
+  <button id="b-slip" data-i18n-tip="tip_slip">◍</button>
+  <button id="b-arrows" data-i18n-tip="tip_arrows">➚</button>
+  <button id="b-shot" data-i18n-tip="tip_shot">▣</button>
+  <button id="b-reset" data-i18n-tip="tip_reset">↺</button>
+  <button id="b-help" data-i18n-tip="tip_help">?</button>
+  <button id="b-lang" data-i18n-tip="tip_lang">한/EN</button>
+  <button id="b-panel" data-i18n-tip="tip_panel">☰</button>
+</nav>
+
+
+<div id="touch">
+  <div id="steer-pad"><span data-i18n="t_steer"></span><i id="steer-knob"></i></div>
+  <div class="pedals">
+    <button id="t-hb" data-i18n="t_hb"></button>
+    <button id="t-brake" data-i18n="t_brake"></button>
+    <button id="t-gas" data-i18n="t_gas"></button>
+  </div>
+</div>
+
+<div id="help" class="hidden" role="dialog" aria-modal="false" aria-labelledby="help-title">
+  <h2 id="help-title" data-i18n="help_title"></h2>
+  <p data-i18n="help_keys"></p>
+  <p data-i18n="help_touch"></p>
+  <p data-i18n="help_tip"></p>
+  <p class="honest" data-i18n="honest"></p>
+  <button id="b-help-ok" class="primary" data-i18n="help_ok"></button>
+</div>
+
+<div id="fallback" class="hidden" data-i18n="fallback"></div>
+<div id="toast" role="status"></div>
+</body>
+</html>
